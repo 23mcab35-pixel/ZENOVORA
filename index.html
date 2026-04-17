@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zenvora Fashion</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"><style>
+body{background:linear-gradient(120deg,#eef2ff,#fce7f3);font-family:sans-serif}
+.navbar{background:#111827}
+.navbar-brand{color:#22c55e!important;font-size:24px;font-weight:bold}
+.hero{background:#111827;color:white;padding:50px;border-radius:20px;text-align:center}
+.card{border:none;border-radius:20px;box-shadow:0 10px 25px rgba(0,0,0,0.1);transition:.3s}
+.card:hover{transform:translateY(-10px)}
+.img{height:260px;width:100%;object-fit:cover;border-radius:15px}
+.price{color:#16a34a;font-weight:bold}
+.btn-custom{background:#22c55e;color:white}
+.btn-custom:hover{background:#16a34a}
+</style></head><body><nav class="navbar p-3">
+<div class="container d-flex justify-content-between">
+<span class="navbar-brand">ZENVORA</span>
+<input id="search" class="form-control w-50" placeholder="Search fashion...">
+<button class="btn btn-outline-light" onclick="show('cart')">
+<i class="bi bi-cart"></i> (<span id="count">0</span>)
+</button>
+</div>
+</nav><div class="container my-4" id="home">
+<div class="hero mb-4">
+<h2>✨ Modern Style Collection</h2>
+<p>Upgrade your fashion with premium outfits</p>
+</div><div class="row mb-3">
+<div class="col"><button class="btn btn-dark w-100" onclick="filter('all')">All</button></div>
+<div class="col"><button class="btn btn-dark w-100" onclick="filter('men')">Men</button></div>
+<div class="col"><button class="btn btn-dark w-100" onclick="filter('women')">Women</button></div>
+</div><div class="row" id="products"></div>
+</div><div class="container d-none" id="cart">
+<h3>🛒 Cart</h3>
+<div id="cartItems"></div>
+<h4>Total: ₹<span id="total"></span></h4>
+<button class="btn btn-success" onclick="show('checkout')">Checkout</button>
+<button class="btn btn-secondary" onclick="show('home')">Back</button>
+</div><div class="container d-none" id="checkout">
+<h3>💳 Payment</h3>
+<input class="form-control mb-2" placeholder="Full Name">
+<input class="form-control mb-2" placeholder="Address">
+<select class="form-control mb-2">
+<option>UPI</option>
+<option>Card</option>
+<option>Cash on Delivery</option>
+</select>
+<button class="btn btn-custom w-100" onclick="order()">Pay Now</button>
+</div><script>
+const data=[
+{id:1,name:"Men Black T-Shirt",price:899,cat:"men",img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab"},
+{id:2,name:"Men Denim Jacket",price:1999,cat:"men",img:"https://images.unsplash.com/photo-1544441893-675973e31985"},
+{id:3,name:"Women Red Dress",price:1599,cat:"women",img:"https://images.unsplash.com/photo-1496747611176-843222e1e57c"},
+{id:4,name:"Women Casual Top",price:799,cat:"women",img:"https://images.unsplash.com/photo-1529139574466-a303027c1d8b"},
+{id:5,name:"Men Hoodie",price:1299,cat:"men",img:"https://images.unsplash.com/photo-1602810319428-019690571b5b"},
+{id:6,name:"Women Party Gown",price:2499,cat:"women",img:"https://images.unsplash.com/photo-1521334884684-d80222895322"}
+];
+
+let cart=JSON.parse(localStorage.getItem('zenvoraCart'))||[];
+
+function render(list=data){
+products.innerHTML=list.map(p=>`
+<div class='col-md-4 mb-4'>
+<div class='card p-3'>
+<img src='${p.img}' class='img'>
+<h6 class='mt-2'>${p.name}</h6>
+<p class='price'>₹${p.price}</p>
+<button class='btn btn-custom w-100' onclick='add(${p.id})'>Add to Cart</button>
+</div></div>`).join('');
+}
+
+function add(id){
+let item=data.find(x=>x.id==id);
+let exist=cart.find(x=>x.id==id);
+if(exist)exist.qty++; else cart.push({...item,qty:1});
+save();
+}
+
+function save(){localStorage.setItem('zenvoraCart',JSON.stringify(cart));update();}
+
+function update(){
+count.innerText=cart.reduce((a,b)=>a+b.qty,0);
+total.innerText=cart.reduce((a,b)=>a+b.price*b.qty,0);
+}
+
+function show(page){
+['home','cart','checkout'].forEach(p=>document.getElementById(p).classList.add('d-none'));
+document.getElementById(page).classList.remove('d-none');
+if(page==='cart')loadCart();
+}
+
+function loadCart(){
+cartItems.innerHTML=cart.map((c,i)=>`
+<div class='d-flex justify-content-between mb-2'>
+${c.name} x ${c.qty}
+<div>
+<button onclick='change(${i},-1)' class='btn btn-sm btn-danger'>-</button>
+<button onclick='change(${i},1)' class='btn btn-sm btn-success'>+</button>
+</div>
+</div>`).join('') || '<p>Cart is empty</p>';
+update();
+}
+
+function change(i,v){cart[i].qty+=v; if(cart[i].qty<=0)cart.splice(i,1); save(); loadCart();}
+
+function order(){alert('Payment Successful 🎉'); cart=[]; save(); location.reload();}
+
+function filter(cat){ if(cat==='all') render(data); else render(data.filter(d=>d.cat===cat)); }
+
+search.addEventListener('keyup',()=>{
+let val=search.value.toLowerCase();
+render(data.filter(p=>p.name.toLowerCase().includes(val)));
+});
+
+render(); update();
+</script></body>
+</html>
